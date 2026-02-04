@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRICS Portal (Liquid Glass)</title>
+    <!-- Import Phosphor Icons (High quality line icons) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        :root {
+            /* Liquid Glass Variables */
+            --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.1));
+            --glass-border: 1px solid rgba(255, 255, 255, 0.4);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            --glass-blur: blur(20px);
+            
+            --ios-blue: #007AFF;
+            --ios-orange: #FF9500;
+            --ios-red: #FF3B30;
+            --ios-green: #34C759;
+            --ios-purple: #5856D6;
+            --ios-cyan: #30B0C7;
+            --ios-pink: #FF2D55;
+            --ios-gray: #8E8E93;
+            --ios-yellow: #FFCC00;
+            --ios-maroon: #800000;
+            
+            --ios-text-primary: #1d1d1f;
+            --ios-text-secondary: #86868b;
+            
+            --sidebar-width: 280px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            /* Background Image */
+            background: url('https://i.postimg.cc/Nj4nMmMY/sanea-khxng-Youtube-Thumbnail-One-Day-Trip-thab-y-w-d-re-ybng-ay-n-ar-k-mode-r-n-s-s-m-s-khaw.png') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--ios-text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden; 
+        }
+
+        /* --- SIDEBAR (Liquid Style) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border-right: var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            
+            display: flex;
+            flex-direction: column;
+            padding: 30px 16px;
+            flex-shrink: 0;
+            z-index: 100; /* High z-index for mobile overlay */
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto; /* Enable scroll if menu is long */
+            padding-bottom: 20px;
+            flex-grow: 1; /* Ensure it takes available space */
+        }
+
+        /* Scrollbar styling for sidebar */
+        .nav-list::-webkit-scrollbar { width: 4px; }
+        .nav-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 4px; }
+
+        .nav-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1d1d1f;
+            text-decoration: none;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.6);
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .nav-icon { 
+            width: 30px; 
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* --- CASCADING DROPDOWN STYLES --- */
+        
+        /* Level 1 Dropdown Container */
+        .nav-dropdown {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            padding-left: 10px; 
+            border-left: 2px solid rgba(255,255,255,0.3); 
+            margin-left: 31px; 
+        }
+        
+        .nav-dropdown.show {
+            display: flex;
+            animation: slideDown 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Level 2 Items */
+        .nav-dropdown-item {
+            padding: 8px 12px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            cursor: pointer;
+        }
+
+        .nav-dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.5);
+            color: var(--ios-blue);
+            transform: translateX(4px);
+        }
+
+        /* Level 2 Sub-Dropdown (Nested) */
+        .nav-sub-dropdown {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            margin-left: 12px;
+            padding-left: 8px;
+            border-left: 1px solid rgba(0,0,0,0.1);
+            margin-top: 2px;
+        }
+
+        .nav-sub-dropdown.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Level 3 Items */
+        .nav-sub-item {
+            padding: 6px 10px;
+            font-size: 13px;
+            color: #555;
+            text-decoration: none;
+            border-radius: 6px;
+            display: block;
+            transition: color 0.2s;
+        }
+
+        .nav-sub-item:hover {
+            color: var(--ios-blue);
+            background: rgba(255,255,255,0.3);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .caret-icon {
+            font-size: 12px;
+            opacity: 0.6;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-item.dropdown-active .caret-icon {
+            transform: rotate(180deg);
+        }
+        
+        /* Sub-dropdown caret rotation */
+        .nav-dropdown-item.sub-active .caret-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Specific Colors for Sidebar Items */
+        .nav-item:nth-child(1) .nav-icon { background: var(--ios-blue); }    
+        .nav-item:nth-child(3) .nav-icon { background: var(--ios-orange); } 
+        .nav-item:nth-child(4) .nav-icon { background: var(--ios-red); }     
+        .nav-item:nth-child(5) .nav-icon { background: var(--ios-purple); }  
+        .nav-item:nth-child(6) .nav-icon { background: var(--ios-pink); }    
+        .nav-item:nth-child(7) .nav-icon { background: var(--ios-gray); }    
+        .nav-item:nth-child(8) .nav-icon { background: var(--ios-green); }   
+        .nav-item:nth-child(9) .nav-icon { background: var(--ios-cyan); }    
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px 60px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            width: 100%; 
+            box-sizing: border-box;
+        }
+
+        /* Header Bar */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap; 
+            gap: 20px;
+        }
+
+        .header-left-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Mobile Hamburger Menu Button (Hidden on Desktop) */
+        .menu-toggle {
+            display: none;
+            background: rgba(255,255,255,0.4);
+            border: none;
+            font-size: 28px;
+            color: #fff;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .page-title img {
+            height: 150px;
+            width: auto;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+        }
+
+        .page-title h1 { 
+            margin: 0; 
+            font-size: 36px; 
+            font-weight: 700;
+            color: #ffffff; 
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .date-display { 
+            text-align: right;
+            background: rgba(255, 255, 255, 0.2); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 12px 25px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 180px;
+        }
+
+        .current-time { 
+            font-size: 42px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95); 
+            line-height: 1; 
+            letter-spacing: -1px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .current-date { 
+            color: rgba(255, 255, 255, 0.85); 
+            font-size: 15px; 
+            margin-top: 4px; 
+            font-weight: 500; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        /* --- WIDGETS --- */
+        .status-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .status-widget {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.9);
+            border-left: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: 28px;
+            padding: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05), inset 0 0 0 1px rgba(255,255,255,0.2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .status-widget:hover { transform: scale(1.02) translateY(-2px); }
+
+        .status-widget.weather {
+            background: linear-gradient(135deg, rgba(84, 166, 255, 0.8), rgba(0, 122, 255, 0.7));
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .status-widget.weather .status-info h4,
+        .status-widget.weather .status-value,
+        .status-widget.weather .status-sub,
+        .status-widget.weather i { color: white; }
+
+        .status-info h4 { 
+            margin: 0 0 6px 0; 
+            color: var(--ios-text-secondary); 
+            font-size: 13px; 
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        /* AQI Dynamic Styles */
+        .aqi-container { transition: color 0.5s ease; }
+        .status-value { font-size: 36px; font-weight: 700; letter-spacing: -1px; transition: all 0.5s ease; }
+        .status-sub { font-size: 15px; margin-top: 4px; font-weight: 500; opacity: 0.9; }
+        .status-icon i { font-size: 48px; }
+
+        /* --- APP GRID & HEADER --- */
+        .section-header {
+            margin-bottom: 24px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #ffffff; 
+            margin: 0;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 15px rgba(0,0,0,0.5); 
+            position: relative;
+            z-index: 1;
+        }
+        
+        .section-header::after { display: none; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            padding-bottom: 40px; 
+        }
+
+        .card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));
+            backdrop-filter: blur(20px) saturate(160%);
+            -webkit-backdrop-filter: blur(20px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-top: 1px solid rgba(255, 255, 255, 0.8);
+            border-left: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 28px;
+            padding: 20px; 
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+            box-shadow: 0 4px 24px -1px rgba(0,0,0,0.02);
+            text-decoration: none;
+            color: inherit;
+            height: 130px; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            background: linear-gradient(145deg, rgba(255,255,255,0.7), rgba(255,255,255,0.4));
+        }
+        
+        .card-content { 
+            z-index: 2; 
+            position: relative; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 12px;
+            width: 100%;
+        }
+
+        .icon-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Solid Color Themes */
+        .card.form-card .icon-container { background: linear-gradient(135deg, var(--ios-blue), #5AC8FA); color: white; box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3); }
+        .card.orange-card .icon-container { background: linear-gradient(135deg, var(--ios-orange), #FFB340); color: white; box-shadow: 0 4px 12px rgba(255, 149, 0, 0.3); }
+        .card.green-card .icon-container { background: linear-gradient(135deg, var(--ios-green), #63DA83); color: white; box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3); }
+        .card.alert-card .icon-container { background: linear-gradient(135deg, var(--ios-red), #FF645C); color: white; box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3); }
+        .card.purple-card .icon-container { background: linear-gradient(135deg, var(--ios-purple), #7D7AFF); color: white; box-shadow: 0 4px 12px rgba(88, 86, 214, 0.3); }
+        .card.cyan-card .icon-container { background: linear-gradient(135deg, var(--ios-cyan), #64D2E6); color: white; box-shadow: 0 4px 12px rgba(48, 176, 199, 0.3); }
+
+        .card-title { font-weight: 600; font-size: 16px; color: #000; line-height: 1.2; margin: 0; }
+        .card-desc { font-size: 13px; color: rgba(0,0,0,0.6); font-weight: 400; margin-top: 4px; }
+
+        /* Overlay for Mobile Menu */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- RESPONSIVE DESIGN (All Screens) --- */
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: repeat(3, 1fr); }
+            .main-content { padding: 30px 40px; }
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+            .sidebar { width: 240px; }
+        }
+        
+        /* NEW Mobile Design Pattern */
+        @media (max-width: 768px) {
+            body { flex-direction: column; overflow: auto; background-attachment: scroll; }
+            
+            /* Show Hamburger Menu */
+            .menu-toggle { display: block; }
+            
+            /* Sidebar Slide-out Logic */
+            .sidebar { 
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+                width: 280px;
+                transform: translateX(-100%);
+                
+                /* Mobile Glass Sidebar Background */
+                background: rgba(255, 255, 255, 0.35); /* Translucent */
+                backdrop-filter: blur(25px) saturate(180%);
+                -webkit-backdrop-filter: blur(25px) saturate(180%);
+                border-right: 1px solid rgba(255, 255, 255, 0.4);
+                box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .nav-list { 
+                padding-top: 60px; /* Space for close button if needed, or top spacing */
+                padding-bottom: 120px; /* Extra space at bottom to scroll full list */
+            }
+            
+            .main-content { padding: 20px; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 20px; }
+            .status-bar { grid-template-columns: 1fr; gap: 20px; }
+            
+            /* Header Adjustments */
+            .top-header { 
+                flex-direction: column; 
+                align-items: flex-start; 
+                gap: 20px; 
+            }
+            
+            .header-left-group { width: 100%; justify-content: flex-start; }
+            
+            .page-title { width: auto; }
+            .page-title img { height: 60px; }
+            .page-title h1 { font-size: 24px; }
+            
+            .date-display { 
+                width: 100%; 
+                text-align: left; 
+                align-items: flex-start; 
+                box-sizing: border-box; 
+                background: rgba(255,255,255,0.4);
+            }
+            .current-time { font-size: 32px; }
+            
+            /* Card Adjustments */
+            .card { flex-direction: row; align-items: center; text-align: left; justify-content: flex-start; height: auto; min-height: 100px; }
+            .card-content { flex-direction: row; align-items: center; width: 100%; gap: 20px; }
+            .icon-container { flex-shrink: 0; width: 44px; height: 44px; font-size: 24px; }
+            .card-text-wrapper { text-align: left; }
+            
+            /* Ensure dropdowns work in vertical mobile menu */
+            .nav-dropdown { display: none; }
+            .nav-dropdown.show { display: flex; }
+            .caret-icon { display: block; }
+        }
+
+        @media (max-width: 480px) {
+            .page-title img { height: 50px; }
+            .page-title h1 { font-size: 22px; }
+            .status-widget { padding: 20px; }
+            .status-value { font-size: 32px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="menu-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar" id="mainSidebar">
+        <nav>
+            <ul class="nav-list">
+                <!-- Forms Item with CASCADING Dropdown -->
+                <div class="nav-wrapper">
+                    <div onclick="toggleDropdown('forms-dropdown', this)" class="nav-item" style="cursor: pointer;">
+                        <span class="nav-icon" style="background: var(--ios-blue);"><i class="ph ph-files"></i></span> 
+                        Forms
+                        <i class="ph ph-caret-down caret-icon"></i>
+                    </div>
+                    
+                    <ul id="forms-dropdown" class="nav-dropdown">
+                        <!-- LINK Updated -->
+                        <li><a href="https://portal.crics.asia/application-hub/" class="nav-dropdown-item">Application System</a></li>
+                        <li><a href="https://korna97.wixstudio.com/website-2/blank-45" class="nav-dropdown-item">Student Absence Reporting</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Child Protection Reporting</a></li>
+                        
+                        <!-- Administration -->
+                        <li>
+                            <div onclick="toggleSubDropdown(event, 'admin-sub', this)" class="nav-dropdown-item">
+                                Administration 
+                                <i class="ph ph-caret-down caret-icon"></i>
+                            </div>
+                            <ul id="admin-sub" class="nav-sub-dropdown">
+                                <li><a href="#" class="nav-sub-item">Family Information Update Form</a></li>
+                                <li><a href="#" class="nav-sub-item">Document Request Form</a></li>
+                                <li><a href="#" class="nav-sub-item">Student Withdrawal Form</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- Nurse -->
+                        <li>
+                            <div onclick="toggleSubDropdown(event, 'nurse-sub', this)" class="nav-dropdown-item">
+                                Nurse 
+                                <i class="ph ph-caret-down caret-icon"></i>
+                            </div>
+                            <ul id="nurse-sub" class="nav-sub-dropdown">
+                                <li><a href="#" class="nav-sub-item">Student Medications Authorization Form</a></li>
+                                <li><a href="#" class="nav-sub-item">Student Updated Medical Information Form</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Handbooks Item with Dropdown -->
+                <div class="nav-wrapper">
+                    <div onclick="toggleDropdown('handbooks-dropdown', this)" class="nav-item" style="cursor: pointer;">
+                        <span class="nav-icon" style="background: var(--ios-orange);"><i class="ph ph-book-open"></i></span> 
+                        Handbooks
+                        <i class="ph ph-caret-down caret-icon"></i>
+                    </div>
+                    
+                    <ul id="handbooks-dropdown" class="nav-dropdown">
+                        <li><a href="#" class="nav-dropdown-item">Child Protection Handbook</a></li>
+                        <li><a href="#" class="nav-dropdown-item">School Handbook</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Secondary Academic Handbook</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Senior Events Handbook</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Teacher Handbook</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Technology Handbook</a></li>
+                    </ul>
+                </div>
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon" style="background: var(--ios-red);"><i class="ph ph-calendar-blank"></i></span> Calendar
+                </a>
+                
+                <!-- FACTS SIS with Dropdown -->
+                <div class="nav-wrapper">
+                    <div onclick="toggleDropdown('facts-dropdown', this)" class="nav-item" style="cursor: pointer;">
+                        <span class="nav-icon" style="background: var(--ios-purple);"><i class="ph ph-graduation-cap"></i></span> 
+                        FACTS – SIS
+                        <i class="ph ph-caret-down caret-icon"></i>
+                    </div>
+                    
+                    <ul id="facts-dropdown" class="nav-dropdown">
+                        <li><a href="#" class="nav-dropdown-item">Parents/Students</a></li>
+                        <li><a href="#" class="nav-dropdown-item">Teachers/Staff</a></li>
+                    </ul>
+                </div>
+
+                <a href="#" class="nav-item">
+                    <span class="nav-icon" style="background: var(--ios-pink);"><i class="ph ph-books"></i></span> Library Website
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon" style="background: var(--ios-gray);"><i class="ph ph-desktop-tower"></i></span> IT Helpdesk
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon" style="background: var(--ios-green);"><i class="ph ph-credit-card"></i></span> Payments
+                </a>
+                <a href="#" class="nav-item">
+                    <span class="nav-icon" style="background: var(--ios-cyan);"><i class="ph ph-backpack"></i></span> Student Resources
+                </a>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- CENTER / MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left-group">
+                <!-- Mobile Hamburger Button -->
+                <button class="menu-toggle" onclick="toggleMobileMenu()">
+                    <i class="ph ph-list"></i>
+                </button>
+
+                <div class="page-title">
+                    <img src="https://i.postimg.cc/2jxDLmVL/cropped_CRICS_logo_NEW_600_px_1_1.png" alt="CRICS Logo">
+                    <h1>CRICS Portal</h1>
+                </div>
+            </div>
+
+            <div class="date-display">
+                <div class="current-time" id="clock-time">--:--</div>
+                <div class="current-date" id="clock-date">LOADING...</div>
+            </div>
+        </header>
+
+        <!-- Environment Widgets -->
+        <div class="status-bar">
+            <!-- AQI Widget -->
+            <div class="status-widget" id="aqi-widget">
+                <div class="aqi-container" id="aqi-text-container">
+                    <div class="status-info">
+                        <h4>US AQI Index</h4>
+                    </div>
+                    <div class="status-value" id="aqi-value">119</div>
+                    <div class="status-sub" id="aqi-status">Unhealthy for Sensitive Groups</div>
+                </div>
+                <div class="status-icon aqi-container" id="aqi-icon-container">
+                    <i class="ph-fill ph-wind"></i>
+                </div>
+            </div>
+
+            <!-- Weather Widget -->
+            <div class="status-widget weather">
+                <div>
+                    <div class="status-info">
+                        <h4>Weather</h4>
+                    </div>
+                    <div class="status-value" id="weather-temp">20°C</div>
+                    <div class="status-sub" id="weather-sub">Humidity 76%</div>
+                </div>
+                <div class="status-icon"><i class="ph-fill ph-cloud-sun"></i></div>
+            </div>
+        </div>
+
+        <!-- App Grid -->
+        <div class="section-header">
+            <h2>Quick Access</h2>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Absence Link -->
+            <a href="#" class="card form-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-user-minus"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">Absence Form</div>
+                        <div class="card-desc">Report student absence</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Application Link Updated -->
+            <a href="https://portal.crics.asia/application-hub/" class="card orange-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-pencil-simple-line"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">Application System</div>
+                        <div class="card-desc">Admissions & Enrollment</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Child Protection Link -->
+            <a href="#" class="card green-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-shield-check"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">Child Protection</div>
+                        <div class="card-desc">Confidential Reporting</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- IT Helpdesk Link -->
+            <a href="#" class="card alert-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-laptop"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">IT Helpdesk</div>
+                        <div class="card-desc">Tech Support Ticket</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Teacher Link -->
+            <a href="#" class="card purple-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-chalkboard-teacher"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">Teacher Resources</div>
+                        <div class="card-desc">Staff Portal & Materials</div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Student Link -->
+            <a href="#" class="card cyan-card">
+                <div class="card-content">
+                    <div class="icon-container"><i class="ph ph-student"></i></div>
+                    <div class="card-text-wrapper">
+                        <div class="card-title">Student Resources</div>
+                        <div class="card-desc">Learning Tools</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+    </main>
+
+    <!-- JavaScript for Dynamic AQI & Clock Logic & Dropdowns -->
+    <script>
+        // --- 1. Real-time Clock Function ---
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}`;
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('en-US', options);
+            
+            document.getElementById('clock-time').innerText = timeString;
+            document.getElementById('clock-date').innerText = dateString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock(); 
+
+        // --- 2. Live Data Simulation ---
+        function updateAQIDisplay(value) {
+            const valElement = document.getElementById('aqi-value');
+            const statusElement = document.getElementById('aqi-status');
+            const textContainer = document.getElementById('aqi-text-container');
+            const iconContainer = document.getElementById('aqi-icon-container');
+
+            valElement.style.opacity = 0.5;
+            setTimeout(() => {
+                valElement.innerText = value;
+                valElement.style.opacity = 1;
+            }, 200);
+
+            let status = "";
+            let colorVar = "";
+            if (value <= 50) { status = "Good"; colorVar = "var(--ios-green)"; }
+            else if (value <= 100) { status = "Moderate"; colorVar = "var(--ios-yellow)"; }
+            else if (value <= 150) { status = "Unhealthy for Sensitive Groups"; colorVar = "var(--ios-orange)"; }
+            else if (value <= 200) { status = "Unhealthy"; colorVar = "var(--ios-red)"; }
+            else { status = "Hazardous"; colorVar = "var(--ios-maroon)"; }
+
+            statusElement.innerText = status;
+            textContainer.style.color = colorVar;
+            iconContainer.style.color = colorVar;
+        }
+
+        function simulateLiveUpdates() {
+            let currentAQI = 112; 
+            setInterval(() => {
+                const randomChange = Math.floor(Math.random() * 5) - 2;
+                currentAQI += randomChange;
+                if(currentAQI < 80) currentAQI = 80;
+                if(currentAQI > 150) currentAQI = 150;
+                updateAQIDisplay(currentAQI);
+            }, 5000); 
+            updateAQIDisplay(currentAQI);
+        }
+        simulateLiveUpdates();
+
+        // --- 3. Toggle Main Dropdown ---
+        function toggleDropdown(id, trigger) {
+            const dropdown = document.getElementById(id);
+            const icon = trigger.querySelector('.caret-icon');
+            
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+                icon.style.transform = 'rotate(0deg)';
+                trigger.classList.remove('dropdown-active');
+            } else {
+                dropdown.classList.add('show');
+                icon.style.transform = 'rotate(180deg)';
+                trigger.classList.add('dropdown-active');
+            }
+        }
+
+        // --- 4. Toggle Sub Dropdown (Cascading) ---
+        function toggleSubDropdown(e, id, trigger) {
+            e.stopPropagation(); 
+            const dropdown = document.getElementById(id);
+            const icon = trigger.querySelector('.caret-icon');
+            
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+                icon.style.transform = 'rotate(0deg)';
+                trigger.classList.remove('sub-active');
+            } else {
+                dropdown.classList.add('show');
+                icon.style.transform = 'rotate(180deg)';
+                trigger.classList.add('sub-active');
+            }
+        }
+
+        // --- 5. Mobile Menu Logic ---
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mainSidebar');
+            const overlay = document.querySelector('.menu-overlay');
+            
+            if (sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            } else {
+                sidebar.classList.add('active');
+                overlay.classList.add('active');
+            }
+        }
+    </script>
+
+</body>
+</html>
